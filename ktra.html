@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Menu Thư viện</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; padding: 16px; }
+    #out { white-space: pre-wrap; background: #f6f6f6; padding: 12px; border-radius: 8px; }
+    .hint { color: #555; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="hint">
+    Mở trang lên là có Menu (prompt). Kết quả in ra ở khung bên dưới.
+  </div>
+  <div id="out"></div>
+
+  <script>
+    const outEl = document.getElementById("out");
+
+    function print(text = "") {
+      outEl.textContent += text + "\n";
+    }
+
+    function clearOut() {
+      outEl.textContent = "";
+    }
+
+    function formatVND(n) {
+      const rounded = Math.round(n);
+      return rounded.toLocaleString("vi-VN") + " đ";
+    }
+
+    function getInt(message, min = null) {
+      while (true) {
+        const raw = prompt(message);
+        if (raw === null) return null; 
+        const n = Number(raw.trim());
+        if (Number.isInteger(n) && !Number.isNaN(n)) {
+          if (min !== null && n < min) {
+            alert(`Vui lòng nhập số nguyên >= ${min}`);
+            continue;
+          }
+          return n;
+        }
+        alert("Vui lòng nhập SỐ NGUYÊN hợp lệ!");
+      }
+    }
+
+    function getNumber(message, min = null) {
+      while (true) {
+        const raw = prompt(message);
+        if (raw === null) return null;
+        const n = Number(raw.trim().replaceAll(",", ""));
+        if (!Number.isNaN(n) && Number.isFinite(n)) {
+          if (min !== null && n < min) {
+            alert(`Vui lòng nhập số >= ${min}`);
+            continue;
+          }
+          return n;
+        }
+        alert("Vui lòng nhập SỐ hợp lệ!");
+      }
+    }
+
+    function chucNang3_phiBaoTri() {
+      clearOut();
+      print("=== CHỨC NĂNG 3: BẢNG PHÍ BẢO TRÌ ===");
+
+      const soLuongSach = getInt("Nhập số lượng sách hiện có:", 1);
+      if (soLuongSach === null) return;
+
+      const phiHienTai = getNumber("Nhập phí bảo trì hiện tại cho 1 cuốn (vd: 5000):", 0);
+      if (phiHienTai === null) return;
+
+      const soNam = getInt("Nhập số năm dự toán (vd: 5):", 1);
+      if (soNam === null) return;
+
+      print(`Số lượng sách: ${soLuongSach}`);
+      print(`Phí bảo trì hiện tại (1 cuốn): ${formatVND(phiHienTai)}`);
+      print(`Số năm dự toán: ${soNam}`);
+      print("");
+
+      print("Năm | Phí/1 cuốn | Tổng phí (tất cả sách)");
+      print("------------------------------------------");
+
+      let phiNam = phiHienTai;
+      for (let nam = 1; nam <= soNam; nam++) {
+        const tongPhi = soLuongSach * phiNam;
+        const line =
+          String(nam).padEnd(3) + " | " +
+          String(formatVND(phiNam)).padEnd(11) + " | " +
+          formatVND(tongPhi);
+        print(line);
+
+        phiNam *= 1.10;
+      }
+
+      alert("Đã in bảng phí bảo trì (xem trong khung kết quả).");
+    }
+
+    function chucNang4_maSoMayMan() {
+      clearOut();
+      print("=== CHỨC NĂNG 4: TÌM MÃ SỐ SÁCH MAY MẮN ===");
+
+      const N = getInt("Nhập N (tìm trong khoảng từ 1 đến N):", 1);
+      if (N === null) return;
+
+      const lucky = [];
+      for (let i = 1; i <= N; i++) {
+        if (i % 3 === 0 && i % 5 !== 0) lucky.push(i);
+      }
+
+      print(`N = ${N}`);
+      print("Các mã số may mắn (bội số 3 nhưng không chia hết cho 5):");
+      print(lucky.length ? lucky.join(", ") : "(Không có)");
+      print("");
+      print(`Tổng cộng: ${lucky.length} mã may mắn.`);
+
+      alert("Đã in danh sách mã may mắn và số lượng (xem trong khung kết quả).");
+    }
+
+    function chucNang5_thoat() {
+      alert('Hệ thống đang đăng xuất...');
+    }
+
+    function menu() {
+      while (true) {
+        const choice = prompt(
+          "===== MENU THƯ VIỆN =====\n" +
+          "3. In bảng phí bảo trì (tăng 10% mỗi năm)\n" +
+          "4. Tìm mã số sách may mắn\n" +
+          "5. Thoát\n\n" +
+          "Nhập lựa chọn (3-5):"
+        );
+
+        if (choice === null) {
+          chucNang5_thoat();
+          break;
+        }
+
+        switch (choice.trim()) {
+          case "3":
+            chucNang3_phiBaoTri();
+            break;
+          case "4":
+            chucNang4_maSoMayMan();
+            break;
+          case "5":
+            chucNang5_thoat();
+            return;
+          default:
+            alert("Bạn nhập sai. Vui lòng chọn 3, 4 hoặc 5!");
+        }
+      }
+    }
+
+    menu();
+  </script>
+</body>
+</html>
